@@ -976,21 +976,17 @@ export class Address6 {
   }
 
   /**
-   * Returns true if the address is a link local address, false otherwise
+   * Returns true if the address is a link-local unicast address in `fe80::/10`
+   * ([RFC 4291 §2.4](https://datatracker.ietf.org/doc/html/rfc4291#section-2.4)),
+   * false otherwise. The address's own subnet suffix is ignored.
    * @memberof Address6
    * @instance
    * @returns {boolean}
    */
   isLinkLocal(): boolean {
-    // Zeroes are required, i.e. we can't check isInSubnet with 'fe80::/10'
-    if (
-      this.getBitsBase2(0, 64) ===
-      '1111111010000000000000000000000000000000000000000000000000000000'
-    ) {
-      return true;
-    }
-
-    return false;
+    // Compare the host bits against the prefix regardless of this address's
+    // own CIDR suffix (isInSubnet would reject e.g. fe80::1/8).
+    return this.mask(LINK_LOCAL_SUBNET.subnetMask) === LINK_LOCAL_SUBNET.mask();
   }
 
   /**
@@ -1216,3 +1212,5 @@ export class Address6 {
   }
   // #endregion
 }
+
+const LINK_LOCAL_SUBNET = new Address6('fe80::/10');
